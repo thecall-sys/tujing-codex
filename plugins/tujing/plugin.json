@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tujing",
+  "version": "0.1.0",
+  "description": "在 Codex 中查看获准项目的摘要，准备三镜草稿，回到无限图境逐单确认建项。",
+  "author": {
+    "name": "无限图境"
+  },
+  "homepage": "https://tujing.art",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "无限图境",
+        "shortDescription": "查看指定项目，预览三镜并回站内确认建项",
+        "longDescription": "使用你的无限图境账号授权指定工作空间和项目。在 Codex 中查看项目统计或模型规格，准备三镜草稿。你在站内核对并确认后才会创建可继续编辑的私有工程。",
+        "developerName": "无限图境",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://tujing.art",
+        "logo": "./assets/tujing.svg",
+        "composerIcon": "./assets/tujing.svg",
+        "defaultPrompt": [
+          "检查无限图境连接，告诉我当前授权范围。",
+          "查看我授权的项目，按 ID 统计画布节点。",
+          "把耳机广告分成三镜，先预览，再发给我站内确认。"
+        ]
+      }
+    }
+  }
+}

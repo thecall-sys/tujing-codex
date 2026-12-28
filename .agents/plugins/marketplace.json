@@ -1,0 +1,20 @@
+{
+  "name": "tujing",
+  "interface": {
+    "displayName": "无限图境"
+  },
+  "plugins": [
+    {
+      "name": "tujing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tujing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

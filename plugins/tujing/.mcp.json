@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tujing": {
+      "type": "http",
+      "url": "https://tujing.art/prod-api/mcp"
+    }
+  }
+}

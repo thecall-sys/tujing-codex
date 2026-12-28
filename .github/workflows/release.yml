@@ -1,0 +1,85 @@
+name: Verify and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only release main history
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Test and package
+        shell: pwsh
+        run: ./.github/package.ps1
+
+      - name: Test installation on macOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/codex-host" --ignore-scripts --no-audit --no-fund --no-save @openai/codex@0.180.0
+          export PATH="$RUNNER_TEMP/codex-host/node_modules/.bin:$PATH"
+          export CODEX_HOME="$HOME/.tujing-test-$GITHUB_RUN_ID"
+          export CODEX_DISABLE_BACKGROUND_CONNECTIONS=1
+          export HTTPS_PROXY=http://127.0.0.1:1 HTTP_PROXY=http://127.0.0.1:1
+          folder="$RUNNER_TEMP/测试 Tujing Plugins"
+          unzip -q release/tujing-codex-*-universal.zip -d "$folder"
+          cd "$folder"
+          test -f .agents/plugins/marketplace.json
+          test -f plugins/tujing/.codex-plugin/plugin.json
+          test -f plugins/tujing/skills/tujing/SKILL.md
+          codex plugin marketplace add .
+          codex plugin add tujing@tujing
+          codex plugin list --marketplace tujing --json | grep -F 'tujing@tujing'
+          codex plugin remove tujing@tujing
+          codex plugin marketplace remove tujing
+
+      - name: Pass verified files to publisher
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-release
+          path: |
+            release/*.zip
+            release/*.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    needs: check
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-release
+          path: release
+      - name: Verify digests and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict *.zip.sha256
+          gh release create "$GITHUB_REF_NAME" *.zip *.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "无限图境 Codex 插件 $GITHUB_REF_NAME" \
+            --notes "首次安装请下载 universal.zip 完整目录包。已有插件目录的维护者可使用 plugin.zip。下载后请核对同名 SHA-256 文件。在线功能需要站点启用服务并授权账号。[安装和更新说明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md)" \
+            --generate-notes
