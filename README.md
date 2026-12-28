@@ -153,3 +153,5 @@ codex plugin marketplace remove tujing
 ## 维护者发布
 
 更新 `plugins/tujing/plugin.json` 和 `plugins/tujing/.codex-plugin/plugin.json` 的同一版本号，同步 README 里的版本示例。推送到 `main` 后，等待 [GitHub Actions](https://github.com/thecall-sys/tujing-codex/actions) 完成验证。为已验证的提交推送匹配的 `v主版本.次版本.修订号` 标签，才会发布完整目录、单插件包及 SHA-256 文件。已发布的标签不应覆盖或复用。
+
+日常检查和发版在 Linux 上验证打包、安装及卸载。要在 macOS 上单独复测，进入 [Verify and release](https://github.com/thecall-sys/tujing-codex/actions/workflows/release.yml)，选择 **Run workflow** 和要检查的分支。这项手动检查不会发布版本，也不登录个人账号。
